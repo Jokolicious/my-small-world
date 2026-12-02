@@ -1,5 +1,5 @@
 /* My Small World — sleek, friendly toddler UI. Light palette is fixed on purpose (one bright world). */
-:root{color-scheme:light;--bg:#F4F7FB;--ink:#1F2A44;--mute:#5C6B80;--line:#E6EDF2;--card:#fff;--class:#4263EB;--class2:#364FC7;--play:#FF6B5B;--play2:#E03131;--green:#2F9E44;--sun:#FFC93C;--sun2:#E0A51C;--purple:#7048E8;--shadow:0 4px 16px rgba(31,42,68,.07);--shadow2:0 10px 28px rgba(31,42,68,.12);--r:24px;--fs:Fredoka,'Baloo 2',system-ui,sans-serif;--ar:'Noto Naskh Arabic','Amiri',serif}
+:root{color-scheme:light;--bg:#F4F7FB;--ink:#1F2A44;--mute:#5C6B80;--line:#E6EDF2;--card:#fff;--class:#4263EB;--class2:#364FC7;--play:#FF6B5B;--play2:#E03131;--green:#2F9E44;--sun:#FFC93C;--sun2:#E0A51C;--purple:#7048E8;--shadow:0 4px 16px rgba(31,42,68,.07);--shadow2:0 10px 28px rgba(31,42,68,.12);--r:24px;--fs:Fredoka,'Baloo 2',system-ui,sans-serif;--learn:Andika,'Century Gothic',system-ui,sans-serif;--ar:'Noto Naskh Arabic','Amiri',serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
@@ -87,6 +87,15 @@ input,select{font:500 17px system-ui,sans-serif;color:var(--ink)}
 .goal-dots{display:flex;gap:4px}
 .goal-dots i{width:10px;height:10px;border-radius:50%;background:#FFD8D3}
 .goal-dots i.on{background:var(--play)}
+.save-row{flex:none;display:flex;align-items:center;gap:12px;background:#fff;border-radius:22px;padding:10px 14px;box-shadow:var(--shadow);text-align:left}
+.save-row svg{width:30px;height:30px;color:var(--green);flex:none}
+.save-row span{display:flex;flex-direction:column;line-height:1.25}
+.save-row b{font-size:17px}
+.save-row small{font-size:13px;color:var(--mute);font-weight:500}
+.save-big{display:inline-grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#EBFBEE;color:var(--green)}
+.save-big svg{width:44px;height:44px}
+.save-sheet h2{margin:8px 0 6px}
+.save-sheet p{margin:0 0 8px;font-weight:500;line-height:1.4}
 .tabbar{flex:none;background:#fff;border-radius:28px;padding:8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));box-shadow:0 6px 20px rgba(31,42,68,.08)}
 .tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;border-radius:18px;font-size:13px;color:var(--mute)}
 .tabbar button svg{width:26px;height:26px}
@@ -456,4 +465,10 @@ summary small{color:var(--mute);font:500 13px system-ui,sans-serif;margin-left:6
 .toggle{flex-direction:row!important;align-items:center;gap:10px!important;font-size:15px!important;color:var(--ink)!important}
 .toggle input{width:22px;height:22px;accent-color:var(--green)}
 .warn-txt{color:#C92A2A}
+/* Learning letters and numbers use Andika, a font made for children learning to read (clear a, g, q, 1, 4). */
+.bub,.bal,.cookie,.want,.mem,.choice,.obub,.chip-g:not(.ar),.thing.done::after,.bcount{font-family:var(--learn);font-weight:700}
+.big-glyph,.big-word,.pair-card,.pair-slot,.sq,.pick b,.node,.stamp,.stk b,.wc-word,.trace-word,.word-card{font-family:var(--learn);font-weight:400}
+.big-glyph{letter-spacing:0}
+.prompt-text{font-weight:600}
+.prompt-text .chip-g{font-size:1.1em}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}

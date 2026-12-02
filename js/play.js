@@ -80,7 +80,7 @@ register('trace', (root, { w, i }) => {
     },
   });
   onLeave(() => tr.destroy());
-  root.addEventListener('click', (e) => { if (e.target.closest('[data-act="hear"]')) say(it.say, it.k); });
+  root.querySelector('.screen').addEventListener('click', (e) => { if (e.target.closest('[data-act="hear"]')) say(it.say, it.k); });
   say([[it.say, it.k], ['Let\'s trace it!', 'trace']]);
 });
 
@@ -91,7 +91,7 @@ register('game', (root, { w, a }) => {
   onLeave(stopQuiz);
   const n = m.rounds || 5;
   runQuiz({
-    root, makers: Array.from({ length: n }, () => () => m.make(w, a)),
+    root: root.querySelector('.game'), makers: Array.from({ length: n }, () => () => m.make(w, a)),
     onDone: (st) => {
       recordAct(w, a, st);
       const res = finish({ type: 'game', label: `${WORLDS.find((x) => x.id === w).name} · ${m.n}`, icon: m.ic, s: st }, st);

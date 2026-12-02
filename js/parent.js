@@ -4,7 +4,7 @@ import { S, save, DEF, replaceState } from './store.js';
 import { READING, HIJAIYAH, NUMBERS, LETTERS, CLASS_LIST } from './content.js';
 import { classProgress } from './classes.js';
 import { TROPHIES } from './progress.js';
-import { topBar, ICON, REWARD_ICONS, stars, toast } from './ui.js';
+import { topBar, ICON, REWARD_ICONS, stars, toast, saveBackup } from './ui.js';
 import { say, VO, VOICES, onVoices, curVoice, putClip, delClip, canRecord, startRecording, storageOK, PHRASES, stopVoice } from './sound.js';
 import { esc } from './util.js';
 
@@ -88,7 +88,7 @@ register('parent', (root) => {
     if (q('[data-del]') && tab === 'voice') { await delClip(q('[data-del]').dataset.del); refresh(); return; }
     if (q('[data-lim]')) { S.set.limit = +q('[data-lim]').dataset.lim; save(); refresh(); return; }
     if (q('[data-tol]')) { S.set.tol = q('[data-tol]').dataset.tol; save(); refresh(); return; }
-    if (q('[data-backup]')) { const data = JSON.stringify({ app: 'my-small-world', v: 1, saved: new Date().toISOString(), state: S }); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = 'my-small-world-backup.json'; document.body.appendChild(a); a.click(); a.remove(); toast('Backup saved'); return; }
+    if (q('[data-backup]')) { const r = await saveBackup(); if (r !== 'cancelled') toast('Backup saved'); return; }
     if (q('[data-restore]')) { pickFile('application/json,.json', async (f) => { try { const v = JSON.parse(await f.text()); if (v.app !== 'my-small-world' || !v.state || typeof v.state !== 'object') throw 0; const base = DEF(); for (const k in base) if (v.state[k] !== undefined && typeof v.state[k] === typeof base[k]) base[k] = v.state[k]; replaceState(base); toast('Progress restored'); refresh(); } catch (_) { toast('That is not a My Small World backup.'); } }); return; }
     if (q('[data-reset]')) { const b = q('[data-reset]'); if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Tap again to reset'; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Reset progress'; } }, 3000); return; } const keep = { prof: S.prof, set: S.set, rewards: S.rewards, buddy: S.buddy, outfit: S.outfit, owned: S.owned }; replaceState(Object.assign(DEF(), keep)); toast('Progress cleared. Profile, rewards and recordings were kept.'); refresh(); }
   };

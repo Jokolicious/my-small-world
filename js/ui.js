@@ -24,6 +24,7 @@ export const ICON = {
   stop: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>',
   upload: `<svg viewBox="0 0 24 24">${P('M12 16V4M7 9l5-5 5 5M4 16v4h16v-4', 2.2)}</svg>`,
   trash: `<svg viewBox="0 0 24 24">${P('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', 2.2)}</svg>`,
+  save: `<svg viewBox="0 0 24 24">${P('M7 18.5h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.6 4.5 4.5 0 0 0 7 18.5z', 2.2)}${P('M9.5 13.5l2 2 3.5-3.5', 2.2)}</svg>`,
 };
 
 export const starPill = () => `<span class="pill-star" aria-label="${S.stars} stars">${ICON.star}<b>${S.stars}</b></span>`;
@@ -84,6 +85,18 @@ export function holdToOpen(el, fn, ms = 1800) {
 }
 
 export const bigBuddy = (size) => buddySVG(S.buddy, S.outfit, { size });
+
+// Save a backup file. Uses the phone's share sheet when it can (works well on iPhone and Android), else a download.
+export async function saveBackup() {
+  const data = JSON.stringify({ app: 'my-small-world', v: 1, saved: new Date().toISOString(), state: S });
+  const d = new Date(), name = `my-small-world-backup-${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}.json`;
+  try {
+    const file = new File([data], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'My Small World backup' }); return 'shared'; }
+  } catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); return 'downloaded';
+}
 
 // Reward picture icons the grown-up can choose from.
 export const REWARD_ICONS = {

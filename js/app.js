@@ -2,7 +2,7 @@
 import { register, go, back, start, current } from './nav.js';
 import { S, todayCount } from './store.js';
 import { buddySVG, buddyFace, BUDDIES } from './buddies.js';
-import { ICON, starPill, holdToOpen, bigBuddy } from './ui.js';
+import { ICON, starPill, holdToOpen, bigBuddy, saveBackup, toast, closeOverlay } from './ui.js';
 import { say, sayPh, VO, loadClips, sfx, stopVoice, unlockAudio } from './sound.js';
 import { nextLesson } from './classes.js';
 import { CLASS_LIST } from './content.js';
@@ -51,10 +51,19 @@ register('home', (root) => {
         <span class="sec-chip"><span class="goal-dots">${[0, 1, 2].map((i) => `<i class="${i < tc ? 'on' : ''}"></i>`).join('')}</span>${tc >= 3 ? 'Goal done today!' : `Today's goal ${tc} of 3`}</span>
       </button>
     </div>
+    <button class="save-row" data-save>${ICON.save}<span><b>All saved</b><small>Progress is kept on this phone. Tap to save a backup.</small></span></button>
     <nav class="tabbar" aria-label="Main"><button class="on" aria-current="page">${ICON.home}<span>Home</span></button><button data-go="book">${ICON.book}<span>Book</span></button><button data-go="treasure">${ICON.chest}<span>Treasure</span></button><button data-go="me">${ICON.me}<span>Me</span></button></nav></div>`;
-  root.querySelector('.home').onclick = (e) => { const b = e.target.closest('[data-go]'); if (!b) return; sfx.tap(); const to = b.dataset.go; if (to === 'classes') say('Class!'); if (to === 'playMap') say('Play!'); go(to); };
+  root.querySelector('.home').onclick = (e) => { if (e.target.closest('[data-save]')) { sfx.tap(); openSave(); return; } const b = e.target.closest('[data-go]'); if (!b) return; sfx.tap(); const to = b.dataset.go; if (to === 'classes') say('Class!'); if (to === 'playMap') say('Play!'); go(to); };
   holdToOpen(root.querySelector('#gate'), () => go('parent'));
 });
+
+function openSave() {
+  const ov = document.getElementById('overlay');
+  const when = S.hist[0] ? new Date(S.hist[0].t).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+  ov.innerHTML = `<div class="sheet save-sheet" role="dialog" aria-label="Save"><span class="save-big">${ICON.save}</span><h2>All saved!</h2><p>Every star, sticker and lesson is saved on this phone automatically${when ? `. Last played: ${when}` : ''}.</p><p class="muted">A backup file keeps it safe if the phone is changed or Chrome/Safari data is cleared. Restore it in Grown-ups › Settings.</p><div class="rbtns"><button class="btn-ghost sm" data-x>Close</button><button class="btn-primary sm" data-bk>Save backup file</button></div></div>`;
+  ov.hidden = false;
+  ov.onclick = async (e) => { if (e.target.closest('[data-x]') || e.target === ov) closeOverlay(); else if (e.target.closest('[data-bk]')) { const r = await saveBackup(); closeOverlay(); if (r !== 'cancelled') toast('Backup saved'); } };
+}
 
 /* ---------- back buttons ---------- */
 document.addEventListener('click', (e) => { if (e.target.closest('[data-act="back"],[data-act="close"]')) { sfx.tap(); back(); } });

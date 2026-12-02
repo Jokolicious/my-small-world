@@ -62,7 +62,7 @@ export function stopVoice() { token++; try { speechSynthesis.cancel(); } catch (
 function tts(text) {
   return new Promise((res) => {
     let done = false; const f = () => { if (!done) { done = true; res(); } };
-    setTimeout(f, 1500 + text.length * 120);
+    setTimeout(f, 2500 + text.length * 130);
     try {
       const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = S.set.rate || 0.85; u.pitch = 1.12;
       const v = curVoice(); if (v) { u.voice = v; u.lang = v.lang; }
@@ -75,8 +75,12 @@ function speakOne(text, key) {
   return tts(text);
 }
 // say('text', 'clipKey') or say([['text','key'], ['text2']]) — plays in order, stops if interrupted.
+const busy = () => { try { return speechSynthesis.speaking || speechSynthesis.pending || !!playing; } catch (e) { return !!playing; } };
 export async function say(text, key) {
+  const wasBusy = busy();
   stopVoice(); const t = token;
+  // Safari (iPhone/iPad) can repeat words if new speech starts the instant old speech is cancelled.
+  if (wasBusy) await new Promise((r) => setTimeout(r, 150));
   const parts = Array.isArray(text) ? text : [[text, key]];
   for (const [tx, k] of parts) { if (t !== token) return; await speakOne(tx, k); }
 }
