@@ -14,11 +14,11 @@ const TABS = [['progress', 'Progress'], ['rewards', 'Rewards'], ['voice', 'Voice
 const VOICE_GROUPS = [
   ['phrases', 'Cheers and prompts', PHRASES.map(([k, t]) => [k, t, t])],
   ['mengaji', 'Mengaji letter names', HIJAIYAH.map((h) => ['H:' + h.id, `${h.g}  ${h.name}`, h.name])],
-  ['reading', 'Reading letter sounds', READING.map((r) => ['R:' + r.id, r.g, `${r.g} says ${r.snd}`])],
+  ['reading', 'Reading letter sounds', READING.map((r) => ['R:' + r.id, r.g, `the sound of ${r.g} (as in ${r.words[0][0]}), e.g. “${r.snd}”`, `${r.g.toUpperCase()}, as in ${r.words[0][0]}.`])],
   ['numbers', 'Numbers', NUMBERS.map((n) => [n.k, n.g, n.say])],
   ['letters', 'Play: letters', LETTERS.map((l) => [l.k, l.g, l.say])],
 ];
-const textFor = (k) => { for (const [, , rows] of VOICE_GROUPS) { const r = rows.find((x) => x[0] === k); if (r) return r[2]; } return ''; };
+const textFor = (k) => { for (const [, , rows] of VOICE_GROUPS) { const r = rows.find((x) => x[0] === k); if (r) return r[3] || r[2]; } return ''; };
 
 function progressTab() {
   const today = new Date().toDateString();

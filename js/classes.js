@@ -19,7 +19,7 @@ function readingLesson(r) {
   return {
     id: 'reading:' + r.id, title: `${G}${r.g}`, short: r.g,
     slides: [
-      { step: 'look', text: `This is the letter ${chip(r.g)}`, say: [[`This is the letter ${r.g}.`, null], [`${r.g} says ${r.snd}.`, 'R:' + r.id]], html: `<div class="stage-big"><span class="big-glyph">${G}${r.g}</span></div>` },
+      { step: 'look', text: `This is the letter ${chip(r.g)}`, say: [[`This is the letter ${G}.`, null], [`${G}, as in ${r.words[0][0]}.`, 'R:' + r.id]], html: `<div class="stage-big"><span class="big-glyph">${G}${r.g}</span></div>` },
       { step: 'listen', text: r.end ? `${chip(r.g)} is at the end of these words` : `These start with ${chip(r.g)}`, say: [[r.end ? `Listen. ${r.words.map((w) => w[0]).join(', ')}. They end with ${r.g}.` : `Listen. ${r.words.map((w) => w[0]).join(', ')}. They all start with ${r.g}.`, null]],
         html: `<div class="word-cards">${r.words.map(([w, e]) => `<button class="word-card" data-say="${esc(w)}"><span class="wc-pic">${e}</span><span class="wc-word">${r.end ? esc(w.slice(0, -1)) + `<em>${r.g}</em>` : `<em>${esc(w[0])}</em>` + esc(w.slice(1))}</span></button>`).join('')}</div>` },
     ],
