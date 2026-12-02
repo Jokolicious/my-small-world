@@ -590,8 +590,8 @@ summary small{color:var(--mute);font:500 13px system-ui,sans-serif;margin-left:6
 .brush-part{font-size:26px;font-weight:700;margin:8px 0 0}
 .brush-time{color:var(--mute);margin:0}
 .xylo{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:min(52vh,360px)}
-.bar{flex:1;max-width:64px;height:var(--h);border-radius:14px;background:var(--c);color:#fff;font:700 18px var(--fs);display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;box-shadow:inset 0 -8px 0 rgba(0,0,0,.15);touch-action:none}
-.bar.lit{filter:brightness(1.25);transform:translateY(4px)}
+.xbar{flex:1;max-width:64px;height:var(--h);border-radius:14px;background:var(--c);color:#fff;font:700 18px var(--fs);display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;box-shadow:inset 0 -8px 0 rgba(0,0,0,.15);touch-action:none}
+.xbar.lit{filter:brightness(1.25);transform:translateY(4px)}
 .song-btn svg{width:20px;height:20px;color:var(--play)}
 .drums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:min(100%,420px)}
 .drum{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff 0 46%,var(--c) 47%);box-shadow:0 10px 0 rgba(31,42,68,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none}

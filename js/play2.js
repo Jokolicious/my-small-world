@@ -156,9 +156,9 @@ const NOTES = [['C', 262, '#FF6B5B'], ['D', 294, '#FD7E14'], ['E', 330, '#FCC419
 const TWINKLE = [0, 0, 4, 4, 5, 5, 4, -1, 3, 3, 2, 2, 1, 1, 0];
 function xyloToy(box) {
   let alive = true;
-  box.innerHTML = `<div class="xylo">${NOTES.map(([n, , c], i) => `<button class="bar" data-i="${i}" style="--c:${c};--h:${100 - i * 6}%" aria-label="Note ${n}">${n}</button>`).join('')}</div><button class="chip-btn song-btn" data-song>${ICON.play}Play "Twinkle Twinkle"</button>`;
-  const hit = (i) => { const b = box.querySelector(`.bar[data-i="${i}"]`); if (!b) return; b.classList.add('lit'); setTimeout(() => b.classList.remove('lit'), 220); tone(NOTES[i][1], 0, 0.6, 'sine', 0.22); tone(NOTES[i][1] * 2, 0, 0.3, 'sine', 0.05); };
-  box.onpointerdown = (e) => { const b = e.target.closest('.bar'); if (b) hit(+b.dataset.i); };
+  box.innerHTML = `<div class="xylo">${NOTES.map(([n, , c], i) => `<button class="xbar" data-i="${i}" style="--c:${c};--h:${100 - i * 6}%" aria-label="Note ${n}">${n}</button>`).join('')}</div><button class="chip-btn song-btn" data-song>${ICON.play}Play "Twinkle Twinkle"</button>`;
+  const hit = (i) => { const b = box.querySelector(`.xbar[data-i="${i}"]`); if (!b) return; b.classList.add('lit'); setTimeout(() => b.classList.remove('lit'), 220); tone(NOTES[i][1], 0, 0.6, 'sine', 0.22); tone(NOTES[i][1] * 2, 0, 0.3, 'sine', 0.05); };
+  box.onpointerdown = (e) => { const b = e.target.closest('.xbar'); if (b) hit(+b.dataset.i); };
   box.onclick = async (e) => { if (!e.target.closest('[data-song]')) return; for (const i of TWINKLE) { if (!alive) return; if (i >= 0) hit(i); await sleep(i < 0 ? 300 : 420); } };
   say('Tap the bars to make music!');
   return () => { alive = false; box.onpointerdown = null; box.onclick = null; };
