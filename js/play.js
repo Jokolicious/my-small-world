@@ -9,16 +9,17 @@ import { runQuiz, stopQuiz, ok, bad, tapPick, setMistakes, quizFrame } from './q
 import { mountTracer } from './trace.js';
 import { finish } from './progress.js';
 import { $, esc, rnd, ri, shuf, pickN, range } from './util.js';
+import { ACTS2 } from './play2.js';
 
 export const WORLDS = [
   { id: 'abc', name: 'Letters', big: 'ABC', color: '#51CF66', dark: '#2F9E44', ready: true },
   { id: 'num', name: 'Numbers', big: '123', color: '#339AF0', dark: '#1971C2', ready: true },
-  { id: 'shapes', name: 'Shapes & Colours', icon: '🔷', color: '#FF922B' },
-  { id: 'patterns', name: 'Patterns', icon: '🔁', color: '#9775FA' },
-  { id: 'feelings', name: 'Feelings', icon: '😊', color: '#FF6B5B' },
-  { id: 'myday', name: 'My Day', icon: '☀️', color: '#20C997' },
-  { id: 'animals', name: 'Animals', icon: '🐾', color: '#C77B32' },
-  { id: 'music', name: 'Music & Art', icon: '🎵', color: '#E64980' },
+  { id: 'shapes', name: 'Shapes & Colours', icon: '🔷', color: '#FF922B', dark: '#E8590C', ready: true },
+  { id: 'patterns', name: 'Patterns', icon: '🔁', color: '#9775FA', dark: '#6741D9', ready: true },
+  { id: 'feelings', name: 'Feelings', icon: '😊', color: '#FF6B5B', dark: '#E03131', ready: true },
+  { id: 'myday', name: 'My Day', icon: '☀️', color: '#20C997', dark: '#0CA678', ready: true },
+  { id: 'animals', name: 'Animals', icon: '🐾', color: '#C77B32', dark: '#9C5C22', ready: true },
+  { id: 'music', name: 'Music & Art', icon: '🎵', color: '#E64980', dark: '#C2255C', ready: true },
   { id: 'robot', name: 'Robot Coding', icon: '🤖', color: '#868E96' },
 ];
 const ITEMS = { abc: LETTERS, num: NUMBERS };
@@ -48,7 +49,7 @@ register('world', (root, { w }) => {
   const W = WORLDS.find((x) => x.id === w);
   root.innerHTML = `<div class="screen world-${w}">${topBar({ title: W.name, right: starPill() })}
     <div class="tiles">${Object.entries(ACTS[w]).map(([a, m]) => { const r = S.acts[w + '.' + a] || {}; return `<button class="tile-act" data-a="${a}"><span class="ta-ic">${m.ic}</span><b>${esc(m.n)}</b>${stars(r.best || 0)}</button>`; }).join('')}</div></div>`;
-  root.querySelector('.tiles').onclick = (e) => { const b = e.target.closest('[data-a]'); if (!b) return; sfx.tap(); if (b.dataset.a === 'trace') go('tracePick', { w }); else go('game', { w, a: b.dataset.a }); };
+  root.querySelector('.tiles').onclick = (e) => { const b = e.target.closest('[data-a]'); if (!b) return; sfx.tap(); if (b.dataset.a === 'trace') go('tracePick', { w }); else if (ACTS[w][b.dataset.a].free) go('free', { w, a: b.dataset.a, name: W.name }); else go('game', { w, a: b.dataset.a }); };
 });
 
 /* ---------- tracing ---------- */
@@ -213,4 +214,5 @@ const ACTS = {
   },
 };
 const PH_FIND = 'Can you find it?';
+Object.assign(ACTS, ACTS2);
 export { ACTS };

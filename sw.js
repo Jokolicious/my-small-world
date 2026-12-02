@@ -1,9 +1,9 @@
 // Offline support: keeps the app working without internet after the first visit.
-const VERSION = 'msw-v4';
+const VERSION = 'msw-v5';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/nav.js', 'js/store.js', 'js/sound.js', 'js/util.js', 'js/ui.js', 'js/buddies.js', 'js/quiz.js',
   'js/trace.js', 'js/content.js', 'js/progress.js', 'js/play.js', 'js/classes.js', 'js/book.js', 'js/treasure.js',
-  'js/me.js', 'js/parent.js', 'js/lessons.js', 'icons/icon-192.png', 'icons/icon-512.png'];
+  'js/me.js', 'js/parent.js', 'js/lessons.js', 'js/play2.js', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION && !k.startsWith('fonts')).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });

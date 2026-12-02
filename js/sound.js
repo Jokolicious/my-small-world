@@ -14,6 +14,19 @@ export function tone(f, t = 0, d = 0.15, type = 'triangle', v = 0.14) {
     o.connect(g).connect(AC.destination); o.start(n); o.stop(n + d + 0.03);
   } catch (e) { /* ignore */ }
 }
+// Simple synthesised drums for the music island.
+export function drum(kind) {
+  if (!AC) return;
+  try {
+    const n = AC.currentTime, g = AC.createGain(); g.connect(AC.destination);
+    if (kind === 'kick') { const o = AC.createOscillator(); o.frequency.setValueAtTime(150, n); o.frequency.exponentialRampToValueAtTime(40, n + 0.25); g.gain.setValueAtTime(0.6, n); g.gain.exponentialRampToValueAtTime(0.001, n + 0.3); o.connect(g); o.start(n); o.stop(n + 0.32); return; }
+    if (kind === 'tom') { const o = AC.createOscillator(); o.frequency.setValueAtTime(220, n); o.frequency.exponentialRampToValueAtTime(110, n + 0.2); g.gain.setValueAtTime(0.4, n); g.gain.exponentialRampToValueAtTime(0.001, n + 0.25); o.connect(g); o.start(n); o.stop(n + 0.27); return; }
+    const len = kind === 'hat' ? 0.06 : 0.18, buf = AC.createBuffer(1, AC.sampleRate * len, AC.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    const src = AC.createBufferSource(), f = AC.createBiquadFilter(); src.buffer = buf; f.type = kind === 'hat' ? 'highpass' : 'bandpass'; f.frequency.value = kind === 'hat' ? 7000 : kind === 'clap' ? 1500 : 2500;
+    g.gain.setValueAtTime(kind === 'hat' ? 0.25 : 0.5, n); src.connect(f).connect(g); src.start(n);
+  } catch (e) { /* ignore */ }
+}
 export const sfx = {
   blip: (i = 0) => { tone(520 + i * 70, 0, 0.12); tone(780 + i * 70, 0.08, 0.18); },
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.12, 0.3)),
