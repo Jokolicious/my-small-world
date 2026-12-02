@@ -52,29 +52,38 @@ export async function startRecording() {
 export let VOICES = [];
 const voiceListeners = [];
 export const onVoices = (fn) => voiceListeners.push(fn);
-const loadVoices = () => { try { VOICES = speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang)); } catch (e) { VOICES = []; } voiceListeners.forEach((f) => f()); };
+let ALLV = [];
+const loadVoices = () => { try { ALLV = speechSynthesis.getVoices(); VOICES = ALLV.filter((v) => /^en/i.test(v.lang)); } catch (e) { VOICES = []; } voiceListeners.forEach((f) => f()); };
 try { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; } catch (e) { /* no speech */ }
 export const curVoice = () => VOICES.find((v) => v.name === S.set.voice) || VOICES.find((v) => /en[-_](GB|MY|US)/i.test(v.lang)) || VOICES[0] || null;
+// A voice for another language if the phone has one: 'ms' Malay (Indonesian is close enough), 'ar' Arabic.
+export const voiceFor = (lang) => { if (!lang) return null; const want = lang === 'ms' ? /^(ms|id)/i : new RegExp('^' + lang, 'i'); return ALLV.find((v) => want.test(v.lang) && /ms|MY/.test(v.lang)) || ALLV.find((v) => want.test(v.lang)) || null; };
+export const hasVoice = (lang) => !!voiceFor(lang);
 
 let playing = null;
 export let token = 0;            // bumps whenever speech should be abandoned
 export function stopVoice() { token++; try { speechSynthesis.cancel(); } catch (e) { /* */ } if (playing) { try { playing.pause(); } catch (e) { /* */ } playing = null; } }
-function tts(text) {
+function tts(text, lang) {
   return new Promise((res) => {
     let done = false; const f = () => { if (!done) { done = true; res(); } };
     setTimeout(f, 2500 + text.length * 130);
     try {
       const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = S.set.rate || 0.85; u.pitch = 1.12;
-      const v = curVoice(); if (v) { u.voice = v; u.lang = v.lang; }
+      const lv = lang && voiceFor(lang), v = lv || curVoice(); if (v) { u.voice = v; u.lang = v.lang; }
+      if (lv) u.pitch = 1;
       u.onend = f; u.onerror = f; speechSynthesis.speak(u);
     } catch (e) { f(); }
   });
 }
-function speakOne(text, key) {
-  if (key && VO[key]) return new Promise((res) => { let d = false; const f = () => { if (!d) { d = true; res(); } }; setTimeout(f, 12000); const a = new Audio(VO[key]); playing = a; a.onended = f; a.onerror = () => tts(text).then(f); a.play().catch(() => tts(text).then(f)); });
-  return tts(text);
+// One spoken part: a parent's recording if there is one, else the phone voice.
+// lang: speak `text` with a voice for that language if the phone has one, otherwise speak `alt` (an English-voice spelling).
+function speakOne(text, key, lang, alt) {
+  const fallback = () => (lang && !hasVoice(lang) ? tts(alt || text) : tts(text, lang));
+  if (key && VO[key]) return new Promise((res) => { let d = false; const f = () => { if (!d) { d = true; res(); } }; setTimeout(f, 12000); const a = new Audio(VO[key]); playing = a; a.onended = f; a.onerror = () => fallback().then(f); a.play().catch(() => fallback().then(f)); });
+  if (!text && !alt) return Promise.resolve();
+  return fallback();
 }
-// say('text', 'clipKey') or say([['text','key'], ['text2']]) — plays in order, stops if interrupted.
+// say('text', 'clipKey') or say([['text','key','lang','alt'], ...]) — plays in order, stops if interrupted.
 const busy = () => { try { return speechSynthesis.speaking || speechSynthesis.pending || !!playing; } catch (e) { return !!playing; } };
 export async function say(text, key) {
   const wasBusy = busy();
@@ -82,7 +91,7 @@ export async function say(text, key) {
   // Safari (iPhone/iPad) can repeat words if new speech starts the instant old speech is cancelled.
   if (wasBusy) await new Promise((r) => setTimeout(r, 150));
   const parts = Array.isArray(text) ? text : [[text, key]];
-  for (const [tx, k] of parts) { if (t !== token) return; await speakOne(tx, k); }
+  for (const [tx, k, lang, alt] of parts) { if (t !== token) return; await speakOne(tx, k, lang, alt); }
 }
 
 /* ---------- recordable phrases ---------- */

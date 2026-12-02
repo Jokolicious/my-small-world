@@ -58,7 +58,7 @@ export function toast(msg) {
 }
 
 // Pop-up shown after a lesson or game. buttons: [{icon, label, fn, primary}]
-export function showReward({ art, stars: st = 3, gained = 0, bonus = 0, trophies = [], title = 'Well done!', buttons = [] }) {
+export function showReward({ art, stars: st = 3, gained = 0, bonus = 0, trophies = [], title = 'Well done!', buttons = [], home = '' }) {
   stopVoice();
   const ov = document.getElementById('overlay');
   ov.innerHTML = `<div class="sheet reward" role="dialog" aria-label="${esc(title)}">
@@ -67,6 +67,7 @@ export function showReward({ art, stars: st = 3, gained = 0, bonus = 0, trophies
     ${stars(st, 'rstars')}
     <div class="gain">${ICON.star}<span>+${gained}${bonus ? ` and +${bonus} for today's goal!` : ''}</span></div>
     ${trophies.map((t) => `<div class="new-trophy">New trophy: <b>${esc(t)}</b></div>`).join('')}
+    ${home ? `<div class="home-idea"><b>Try at home</b>${esc(home)}</div>` : ''}
     <div class="rbtns">${buttons.map((b, i) => `<button class="${b.primary ? 'btn-primary' : 'round big'}" data-i="${i}" aria-label="${esc(b.label)}">${ICON[b.icon] || ''}${b.primary ? esc(b.label) : ''}</button>`).join('')}</div>
   </div>`;
   ov.hidden = false;

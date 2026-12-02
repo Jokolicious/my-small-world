@@ -18,6 +18,11 @@ export const TROPHIES = [
   { id: 'trace10', name: 'Traced 10', icon: '✏️', test: () => Object.keys(S.trace).length >= 10 },
   { id: 'treasure', name: 'First treasure', icon: '🎁', test: () => S.requests.some((r) => r.status === 'given') },
   { id: 'dressed', name: 'Dressed up', icon: '👑', test: () => !!(S.outfit.hat || S.outfit.eyes || S.outfit.neck) },
+  { id: 'firstwords', name: 'First words read', icon: '📖', test: () => done('reading:blend1') },
+  { id: 'writer', name: 'Little writer', icon: '🖍️', test: () => lessonCount('writing:') >= 5 },
+  { id: 'bm', name: 'Pandai BM', icon: '🇲🇾', test: () => lessonCount('malay:') >= 5 },
+  { id: 'scientist', name: 'Little scientist', icon: '🔬', test: () => lessonCount('science:') >= 5 },
+  { id: 'helper', name: 'Helper hero', icon: '🦸', test: () => lessonCount('world:') >= 5 },
 ];
 
 export function checkTrophies() {

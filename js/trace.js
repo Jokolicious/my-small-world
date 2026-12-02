@@ -43,6 +43,19 @@ export const GLYPHS = {
   9: [J(A(50, 32, 22, 22, 0, -360), P(72, 32, 70, 90))],
   0: [A(50, 50, 26, 40, -90, -450)],
 };
+// Pre-writing strokes for the Writing class.
+const wave = () => { const r = []; for (let i = 0; i <= 40; i++) { const x = 8 + i * 2.1; r.push([x, 50 - 16 * Math.sin((i / 40) * Math.PI * 4)]); } return r; };
+Object.assign(GLYPHS, {
+  'st-down': [P(50, 12, 50, 88)],
+  'st-across': [P(12, 50, 88, 50)],
+  'st-slant': [P(26, 12, 74, 88)],
+  'st-slant2': [P(74, 12, 26, 88)],
+  'st-cross': [P(50, 14, 50, 86), P(14, 50, 86, 50)],
+  'st-zigzag': [P(10, 70, 30, 30, 50, 70, 70, 30, 90, 70)],
+  'st-wave': [wave()],
+  'st-circle': [A(50, 50, 34, 34, -90, -450)],
+  'st-curve': [A(58, 50, 34, 38, -50, -310)],
+});
 const sx = (s, f) => s.map((st) => st.map(([x, y]) => [f(x), y]));
 GLYPHS['10'] = [...sx(GLYPHS[1], (x) => (x - 50) * 0.6 + 30), ...sx(GLYPHS[0], (x) => (x - 50) * 0.7 + 68)];
 
@@ -95,4 +108,10 @@ export function mountTracer(svg, key, { tolerance = 16, onDone } = {}) {
   svg.addEventListener('pointerdown', down); svg.addEventListener('pointermove', mv); svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
   draw();
   return { destroy() { svg.removeEventListener('pointerdown', down); svg.removeEventListener('pointermove', mv); svg.removeEventListener('pointerup', up); svg.removeEventListener('pointercancel', up); } };
+}
+
+// A finished, coloured drawing of a glyph with a green start dot on each stroke (for "Look" slides).
+export function glyphPreview(key, size = 220) {
+  const ss = GLYPHS[key];
+  return `<svg viewBox="-4 -4 108 108" width="${size}" height="${size}" aria-hidden="true">${ss.map((s, i) => `<path d="${D(s)}" fill="none" stroke="${COLS[i % 5]}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}${ss.map((s, i) => `<circle cx="${s[0][0]}" cy="${s[0][1]}" r="6" fill="#2F9E44" stroke="#fff" stroke-width="2"/><text x="${s[0][0]}" y="${s[0][1] + 2.4}" text-anchor="middle" font-size="7" font-weight="700" fill="#fff" font-family="Fredoka, sans-serif">${i + 1}</text>`).join('')}</svg>`;
 }
