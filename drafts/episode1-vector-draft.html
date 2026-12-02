@@ -1,0 +1,331 @@
+<title>Episode 1 Vector Draft</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a premium picture-book app for a 4-year-old; second look-and-feel draft
+   IDEA one illustrated island where every character is a puppet with moving parts
+   PICTURE each scene is a single drawn SVG world: sky, land or sea, and characters standing in it
+   COLOUR dawn peach and sea blue, valley greens, coral blues, storm indigo; warm skin, sunny yellow shirt
+   TYPE Fredoka throughout
+   LAYOUT full-height stage, progress on top, narration bubble pinned at the bottom */
+:root{color-scheme:light;--ink:#1F2A44;--mute:#5C6B80}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#10233d;color:var(--ink);font:600 18px/1.3 Fredoka,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.stage{position:fixed;inset:0;max-width:560px;margin:0 auto;overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.4)}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity .6s}
+.scene.on{opacity:1}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+/* puppet parts */
+.breathe{animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.015,1.03)}}
+.blink{animation:blink 4.2s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.mo{opacity:0}
+.talking .mo{animation:mo .32s steps(1) infinite}
+.talking .mc{animation:mc .32s steps(1) infinite}
+@keyframes mo{50%{opacity:1}}
+@keyframes mc{50%{opacity:0}}
+.waving .wave{animation:wave .5s ease-in-out 4 alternate}
+@keyframes wave{from{transform:rotate(-140deg)}to{transform:rotate(-175deg)}}
+.sway{animation:sway 2.4s ease-in-out infinite alternate}
+@keyframes sway{to{transform:rotate(10deg)}}
+.tent{animation:tent 2s ease-in-out infinite alternate}
+@keyframes tent{to{transform:rotate(9deg)}}
+.flap{animation:flap 1.6s ease-in-out infinite alternate}
+@keyframes flap{to{transform:rotate(-12deg)}}
+.rock{animation:rock 3.2s ease-in-out infinite alternate}
+@keyframes rock{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.hop{animation:hop .55s ease}
+@keyframes hop{40%{transform:translateY(-34px)}70%{transform:translateY(0) scale(1.06,.94)}}
+.trip{animation:trip 1.2s ease}
+@keyframes trip{25%{transform:rotate(-14deg)}55%{transform:rotate(32deg) translateY(6px)}100%{transform:rotate(0)}}
+.spin{animation:spin .9s ease}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wig{animation:wig .4s}
+@keyframes wig{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.wavey{animation:wavey 4s ease-in-out infinite alternate}
+@keyframes wavey{to{transform:translateX(-24px)}}
+.drift{animation:drift 7s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(18px)}}
+.bub{animation:rise 7s linear infinite}
+@keyframes rise{from{transform:translateY(0)}to{transform:translateY(-760px)}}
+.move{transition:transform 1.8s cubic-bezier(.3,.8,.3,1)}
+.toy{cursor:grab}
+.slot.full .ghost{opacity:0}
+.tap{cursor:pointer}
+/* chrome */
+.top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 0;z-index:5;pointer-events:none}
+.top i{width:28px;height:8px;border-radius:9px;background:rgba(255,255,255,.45)}
+.top i.on{background:#fff}
+.say{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:6;display:flex;align-items:flex-end;gap:10px;opacity:0;transform:translateY(20px);transition:all .3s;pointer-events:none}
+.say.on{opacity:1;transform:none}
+.face{width:68px;height:68px;border-radius:50%;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.18);flex:none;overflow:hidden}
+.face svg{width:100%;height:100%}
+.say.speaking .face{box-shadow:0 0 0 4px #FFD43B,0 6px 18px rgba(0,0,0,.18)}
+.bubble{flex:1;background:#fff;border-radius:24px 24px 24px 8px;padding:12px 16px;box-shadow:0 10px 28px rgba(0,0,0,.2);font-size:clamp(18px,4.8vw,22px);line-height:1.3}
+.who{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}
+.next{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 116px);z-index:7;height:56px;padding:0 24px;border-radius:999px;background:#2F9E44;color:#fff;font-size:22px;font-weight:700;box-shadow:0 10px 24px rgba(0,0,0,.25);display:none;align-items:center;gap:8px;animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+.next.on{display:flex}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.hint{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 40px);transform:translateX(-50%);z-index:5;background:rgba(255,255,255,.94);border-radius:999px;padding:8px 16px;font-size:16px;white-space:nowrap;display:none;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.hint.on{display:block;animation:pop .4s}
+.titlebox{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 7%);text-align:center;z-index:4;padding:0 20px}
+.titlebox .ep{display:inline-block;background:rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:6px 14px;font-size:15px}
+.titlebox h1{margin:10px 0 4px;font-size:clamp(38px,10.5vw,54px);line-height:1;color:#fff;text-shadow:0 4px 0 rgba(20,40,90,.2)}
+.titlebox p{margin:0;color:#fff;opacity:.95}
+.start{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 7%);display:flex;flex-direction:column;align-items:center;gap:12px;z-index:4}
+.start input{font:600 20px Fredoka,system-ui,sans-serif;padding:12px 16px;border-radius:18px;border:0;width:230px;text-align:center;color:var(--ink);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.play{height:72px;padding:0 44px;border-radius:999px;background:#FF6B5B;color:#fff;font-size:30px;font-weight:700;box-shadow:0 10px 0 #D94B3C}
+.play:active{transform:translateY(6px);box-shadow:0 4px 0 #D94B3C}
+.choices{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 90px);display:flex;justify-content:center;gap:16px;z-index:5}
+.choices button{width:92px;height:92px;border-radius:28px;background:#FFD43B;font-size:46px;font-weight:700;box-shadow:0 8px 0 #E0A51C;animation:pop .4s}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+.flash.go{animation:flash .5s}
+@keyframes flash{10%{opacity:.85}100%{opacity:0}}
+.end{position:absolute;inset:0;z-index:8;background:rgba(16,35,61,.6);display:none;align-items:center;justify-content:center;padding:20px}
+.end.on{display:flex}
+.card{background:#fff;border-radius:32px;padding:24px;max-width:360px;text-align:center;animation:pop .5s}
+.card svg{width:150px;height:150px}
+.card h2{margin:6px 0;font-size:28px}
+.card p{margin:0 0 14px;color:var(--mute);font-weight:500;line-height:1.4}
+.again{height:56px;padding:0 26px;border-radius:999px;background:#4263EB;color:#fff;font-size:20px;font-weight:700}
+@media (prefers-reduced-motion:reduce){.breathe,.sway,.tent,.flap,.rock,.wavey,.drift,.bub{animation:none}}
+</style>
+
+<div class="stage" id="stage">
+ <div class="top" id="dots"></div>
+ <div id="scenes"></div>
+ <div class="flash" id="flash"></div>
+ <div class="hint" id="hint"></div>
+ <button class="next" id="next">Next ▶</button>
+ <div class="say" id="say"><span class="face" id="face"></span><div class="bubble"><span class="who" id="who"></span><span id="line"></span></div></div>
+ <div class="end" id="end"><div class="card"><svg id="cardArt" viewBox="-80 -180 160 190"></svg><h2>Friend of Small World!</h2><p>That's the vector draft. The full episode also visits Pip, Bolt and Bea, with a picnic song, before the storm.</p><button class="again" id="again">Play again</button></div></div>
+</div>
+
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let NAME = 'friend', gen = 0, AC = null;
+
+/* ============ characters: drawn with their feet at (0,0), parts ready to move ============ */
+const eye = (x, y, r = 7) => `<ellipse cx="${x}" cy="${y}" rx="${r * .8}" ry="${r}" fill="#24273A"/><circle cx="${x + r * .28}" cy="${y - r * .38}" r="${r * .3}" fill="#fff"/>`;
+const mouth = (y, w = 9) => `<g><path class="mc" d="M${-w} ${y - 2} q${w} ${w * .8} ${w * 2} 0" fill="none" stroke="#7A2E2E" stroke-width="3.2" stroke-linecap="round"/><g class="mo"><ellipse cx="0" cy="${y + 1}" rx="${w * .75}" ry="${w * .65}" fill="#7A2E2E"/><ellipse cx="0" cy="${y + 4}" rx="${w * .45}" ry="${w * .25}" fill="#FF8787"/></g></g>`;
+const shadow = (w) => `<ellipse cx="0" cy="2" rx="${w}" ry="${w * .16}" fill="#000" opacity=".14"/>`;
+const C = {
+  kid: () => `<g class="breathe">
+    <ellipse cx="-10" cy="-4" rx="10" ry="5.5" fill="#E8590C"/><ellipse cx="10" cy="-4" rx="10" ry="5.5" fill="#E8590C"/>
+    <rect x="-15" y="-44" width="10" height="40" rx="5" fill="#F2C29B"/><rect x="5" y="-44" width="10" height="40" rx="5" fill="#F2C29B"/>
+    <rect x="-21" y="-66" width="42" height="28" rx="10" fill="#3B5BDB"/>
+    <g transform="translate(-22 -102)"><g class="sway" style="animation-duration:3s"><path d="M0 0 q-12 18 -8 38" fill="none" stroke="#F2C29B" stroke-width="10" stroke-linecap="round"/></g></g>
+    <rect x="-26" y="-112" width="52" height="54" rx="20" fill="#FFC93C"/><path d="M-26 -84 h52" stroke="#F59F00" stroke-width="3" opacity=".5"/><circle cx="0" cy="-90" r="7" fill="#FF922B"/>
+    <g transform="translate(22 -102)"><g class="wave"><path d="M0 0 q12 18 8 38" fill="none" stroke="#F2C29B" stroke-width="10" stroke-linecap="round"/><circle cx="8" cy="40" r="6.5" fill="#F2C29B"/></g></g>
+    <circle cx="-33" cy="-148" r="7" fill="#E8B086"/><circle cx="33" cy="-148" r="7" fill="#E8B086"/>
+    <circle cx="0" cy="-150" r="34" fill="#F2C29B"/>
+    <path d="M-35 -152 q2 -36 35 -36 q33 0 35 34 q-10 -16 -26 -14 q-6 -10 -20 -4 q-10 -8 -24 20z" fill="#3B2A20"/>
+    <g transform="translate(0 -150)"><g class="blink">${eye(-12, 0, 7)}${eye(12, 0, 7)}</g></g>
+    <circle cx="-21" cy="-137" r="5.5" fill="#FF8FAB" opacity=".55"/><circle cx="21" cy="-137" r="5.5" fill="#FF8FAB" opacity=".55"/>
+    ${mouth(-130, 8)}</g>`,
+  owl: () => `<g class="breathe">
+    <ellipse cx="-14" cy="-3" rx="8" ry="4" fill="#F08C00"/><ellipse cx="14" cy="-3" rx="8" ry="4" fill="#F08C00"/>
+    <g transform="translate(-42 -70)"><g class="flap"><path d="M0 0 q-22 24 -6 56 q12 -6 14 -46z" fill="#7A5038"/></g></g>
+    <g transform="translate(42 -70)"><g class="wave"><path d="M0 0 q22 24 6 56 q-12 -6 -14 -46z" fill="#7A5038"/></g></g>
+    <path d="M-46 -112 L-36 -138 L-20 -116Z M46 -112 L36 -138 L20 -116Z" fill="#7A5038"/>
+    <ellipse cx="0" cy="-62" rx="48" ry="60" fill="#9C6B4E"/>
+    <ellipse cx="0" cy="-44" rx="32" ry="38" fill="#F3E0C7"/>
+    <g fill="none" stroke="#D9BFA0" stroke-width="2.4" stroke-linecap="round"><path d="M-14 -50 q4 5 8 0 q4 5 8 0 q4 5 8 0"/><path d="M-18 -36 q4 5 8 0 q4 5 8 0 q4 5 8 0 q4 5 8 0"/><path d="M-14 -22 q4 5 8 0 q4 5 8 0 q4 5 8 0"/></g>
+    <path d="M-44 -60 q44 26 88 0 l-4 14 q-40 22 -80 0z" fill="#E599F7"/><circle cx="30" cy="-56" r="6" fill="#F06595"/>
+    <g transform="translate(0 -88)"><circle cx="-19" cy="0" r="17" fill="#fff"/><circle cx="19" cy="0" r="17" fill="#fff"/><g class="blink">${eye(-17, 1, 8.5)}${eye(17, 1, 8.5)}</g>
+    <circle cx="-19" cy="0" r="20" fill="none" stroke="#C9A227" stroke-width="3"/><circle cx="19" cy="0" r="20" fill="none" stroke="#C9A227" stroke-width="3"/><path d="M-1 -2 h2" stroke="#C9A227" stroke-width="3"/></g>
+    <g><path class="mc" d="M-7 -66 L7 -66 L0 -54Z" fill="#F59F00"/><g class="mo"><path d="M-7 -68 L7 -68 L0 -60Z" fill="#F59F00"/><path d="M-6 -57 L6 -57 L0 -50Z" fill="#E67700"/></g></g></g>`,
+  dino: () => `<g class="breathe">
+    <g transform="translate(-30 -40)"><g class="sway"><path d="M0 0 q-40 6 -62 34 q30 -8 64 -14z" fill="#40C057"/></g></g>
+    <rect x="-28" y="-36" width="22" height="36" rx="10" fill="#2F9E44"/><rect x="8" y="-36" width="22" height="36" rx="10" fill="#2F9E44"/>
+    <g fill="#FF922B"><path d="M-44 -66 l-6 -14 l14 4z"/><path d="M-36 -86 l-4 -16 l14 6z"/><path d="M-22 -100 l0 -16 l12 10z"/></g>
+    <ellipse cx="0" cy="-62" rx="44" ry="42" fill="#51CF66"/><ellipse cx="6" cy="-54" rx="28" ry="30" fill="#D8F5A2"/>
+    <g stroke="#B2D88A" stroke-width="2" fill="none"><path d="M-12 -70 h34"/><path d="M-16 -56 h42"/><path d="M-12 -42 h36"/></g>
+    <g transform="translate(-34 -76)"><g class="sway" style="animation-duration:1.8s"><path d="M0 0 q-12 8 -12 20" stroke="#40C057" stroke-width="11" stroke-linecap="round" fill="none"/></g></g>
+    <g transform="translate(36 -76)"><g class="wave"><path d="M0 0 q12 8 12 20" stroke="#40C057" stroke-width="11" stroke-linecap="round" fill="none"/></g></g>
+    <g fill="#FF922B"><path d="M-6 -158 l4 -16 l10 14z"/><path d="M12 -160 l8 -14 l6 16z"/></g>
+    <ellipse cx="8" cy="-126" rx="40" ry="34" fill="#51CF66"/>
+    <g transform="translate(8 -134)"><g class="blink">${eye(-14, 0, 9)}${eye(14, 0, 9)}</g></g>
+    <circle cx="-14" cy="-114" r="6" fill="#FF8FAB" opacity=".5"/><circle cx="30" cy="-114" r="6" fill="#FF8FAB" opacity=".5"/>
+    <g transform="translate(8 0)">${mouth(-110, 11)}</g></g>`,
+  octo: () => `<g class="breathe">${[-46, -28, -10, 10, 28, 46].map((x, i) => `<g transform="translate(${x} -50)"><g class="tent" style="animation-delay:${-i * .35}s"><path d="M-8 0 q-4 30 ${i % 2 ? 10 : -10} 46 q8 4 12 -4 q-10 -14 6 -42z" fill="#F783AC"/></g></g>`).join('')}
+    <ellipse cx="0" cy="-92" rx="54" ry="50" fill="#FF8FAB"/><ellipse cx="-16" cy="-118" rx="14" ry="8" fill="#fff" opacity=".35"/>
+    <g fill="#FFD43B"><path d="M24 -140 l-12 -10 v20z"/><path d="M24 -140 l12 -10 v20z"/><circle cx="24" cy="-140" r="5" fill="#FAB005"/></g>
+    <g transform="translate(0 -92)"><g class="blink">${eye(-18, 0, 10)}${eye(18, 0, 10)}</g></g>
+    <circle cx="-32" cy="-76" r="7" fill="#F06595" opacity=".45"/><circle cx="32" cy="-76" r="7" fill="#F06595" opacity=".45"/>
+    ${mouth(-70, 9)}</g>`,
+  shark: () => `<g><g transform="translate(96 0)"><g class="sway" style="animation-duration:.8s"><path d="M0 -6 L34 -36 L28 0 L36 34 L0 6z" fill="#5C7C9A"/></g></g>
+    <path d="M-96 2 Q-70 -40 10 -38 Q80 -34 100 -6 Q80 34 10 36 Q-70 38 -96 2Z" fill="#6C8EAD"/>
+    <path d="M-86 10 Q-50 34 10 32 Q60 30 86 12 Q50 22 10 22 Q-50 22 -86 10Z" fill="#E9EEF3"/>
+    <path d="M-10 -36 L18 -76 L30 -34Z" fill="#5C7C9A"/><path d="M-20 18 L-4 48 L12 20Z" fill="#5C7C9A"/>
+    <rect x="-66" y="-62" width="44" height="16" rx="5" fill="#fff"/><rect x="-72" y="-48" width="56" height="7" rx="3" fill="#1C3D5A"/><circle cx="-44" cy="-55" r="4" fill="#FCC419"/>
+    <g transform="translate(-58 -12)"><circle r="9" fill="#fff"/><g class="blink">${eye(-1, 1, 5)}</g></g><path d="M-70 -24 l18 4" stroke="#1C3D5A" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(-74 8)"><path class="mc" d="M-8 0 h18" stroke="#1C3D5A" stroke-width="3.5" stroke-linecap="round"/><g class="mo"><path d="M-8 -3 h18 l-4 9 h-10z" fill="#1C3D5A"/><path d="M-6 -2 l2 3 l2 -3 l2 3 l2 -3 l2 3" stroke="#fff" stroke-width="1.6" fill="none"/></g></g></g>`,
+};
+const put = (k, x, y, s = 1, extra = '') => `<g transform="translate(${x} ${y}) scale(${s})"><g data-k="${k}" ${extra}>${k === 'shark' ? '' : shadow(k === 'octo' ? 40 : 36)}${C[k]()}</g></g>`;
+const FACEBOX = { kid: '-46 -196 92 92', owl: '-56 -140 112 112', dino: '-40 -170 96 96', octo: '-62 -150 124 124', shark: '-110 -80 120 120' };
+const NAMES = { kid: null, owl: 'Nenek', dino: 'Dino', octo: 'Octa', shark: 'Ayah' };
+
+/* ============ props ============ */
+const P = {
+  ball: '<circle r="20" fill="#fff" stroke="#DEE2E6" stroke-width="2"/><path d="M0 -8 l8 6 l-3 9 h-10 l-3 -9z" fill="#343A40"/><path d="M0 -20 v12 M8 -2 l11 -4 M5 7 l7 10 M-5 7 l-7 10 M-8 -2 l-11 -4" stroke="#343A40" stroke-width="2"/>',
+  teddy: '<circle cx="-13" cy="-22" r="7" fill="#A0522D"/><circle cx="13" cy="-22" r="7" fill="#A0522D"/><ellipse cy="8" rx="18" ry="16" fill="#B5652E"/><circle cy="-12" r="16" fill="#B5652E"/><ellipse cy="-7" rx="7" ry="5" fill="#E9C8A0"/><circle cx="-6" cy="-15" r="2.2" fill="#24273A"/><circle cx="6" cy="-15" r="2.2" fill="#24273A"/><circle cy="-9" r="2" fill="#24273A"/><ellipse cy="10" rx="9" ry="8" fill="#E9C8A0"/>',
+  book: '<rect x="-20" y="-24" width="40" height="48" rx="4" fill="#4263EB"/><rect x="-14" y="-24" width="34" height="48" rx="3" fill="#5C7CFA"/><rect x="-8" y="-12" width="22" height="6" rx="3" fill="#fff" opacity=".85"/><circle cx="3" cy="8" r="7" fill="#FFD43B"/>',
+  shell: '<path d="M-20 10 Q-22 -16 0 -22 Q22 -16 20 10 Z" fill="#FFC9C9"/><g stroke="#FA5252" stroke-width="2.5" fill="none" opacity=".6"><path d="M0 10 V-20"/><path d="M-10 10 Q-12 -6 -4 -18"/><path d="M10 10 Q12 -6 4 -18"/></g><rect x="-8" y="8" width="16" height="7" rx="3" fill="#FFA8A8"/>',
+  cookie: '<circle r="18" fill="#E0A96D"/><circle r="18" fill="none" stroke="#C07C3A" stroke-width="3"/><g fill="#5C3A1E"><circle cx="-6" cy="-6" r="3"/><circle cx="7" cy="-3" r="3"/><circle cx="-2" cy="7" r="3"/><circle cx="9" cy="8" r="2.4"/></g>',
+};
+const star = (c) => `<path d="M0 -22 L6.5 -7 L22 -6 L10 4 L14 20 L0 11 L-14 20 L-10 4 L-22 -6 L-6.5 -7Z" fill="${c}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>`;
+const cloudG = '<g fill="#5C6680"><circle cx="-26" cy="0" r="22"/><circle cx="0" cy="-14" r="28"/><circle cx="28" cy="0" r="22"/><rect x="-48" y="0" width="98" height="22" rx="11"/></g><path d="M2 18 L-10 44 L2 42 L-6 66 L16 34 L4 36 L12 18Z" fill="#FFD43B"/>';
+
+/* ============ scenery (viewBox 0 0 400 760) ============ */
+const defs = `<defs>
+ <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB8A0"/><stop offset=".45" stop-color="#FFE0B5"/><stop offset=".7" stop-color="#BDE7FF"/></linearGradient>
+ <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4DABF7"/><stop offset="1" stop-color="#1864AB"/></linearGradient>
+ <linearGradient id="day" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#74C0FC"/><stop offset="1" stop-color="#D0EBFF"/></linearGradient>
+ <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4DABF7"/><stop offset="1" stop-color="#0B4F8A"/></linearGradient>
+ <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B1F3B"/><stop offset="1" stop-color="#3F4386"/></linearGradient>
+ <radialGradient id="glow"><stop offset="0" stop-color="#FFF3BF"/><stop offset="1" stop-color="#FFF3BF" stop-opacity="0"/></radialGradient></defs>`;
+const tree = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-14 0 Q-10 -80 -4 -150 L10 -150 Q14 -80 18 0Z" fill="#8D5B3A"/><path d="M4 -96 Q-40 -102 -76 -94" stroke="#8D5B3A" stroke-width="12" stroke-linecap="round" fill="none"/><g fill="#40C057"><circle cx="-30" cy="-176" r="44"/><circle cx="26" cy="-188" r="50"/><circle cx="50" cy="-150" r="36"/><circle cx="-50" cy="-140" r="30"/></g><g fill="#69DB7C"><circle cx="-18" cy="-196" r="22"/><circle cx="34" cy="-206" r="20"/></g></g>`;
+const hills = (a, b, c, base = 560) => `<path d="M-40 ${base} Q60 ${base - 70} 180 ${base - 20} T440 ${base - 30} V760 H-40Z" fill="${a}"/><path d="M-40 ${base + 40} Q100 ${base - 10} 240 ${base + 30} T440 ${base + 20} V760 H-40Z" fill="${b}"/><path d="M-40 ${base + 80} Q160 ${base + 50} 440 ${base + 75} V760 H-40Z" fill="${c}"/>`;
+const svg = (inner) => `<svg viewBox="0 0 400 760" preserveAspectRatio="xMidYMid slice">${defs}${inner}</svg>`;
+
+/* ============ sound + voice ============ */
+const ac = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {} return AC; };
+const tone = (f, t = 0, d = .15, type = 'triangle', v = .14) => { const a = ac(); if (!a) return; try { const o = a.createOscillator(), g = a.createGain(), n = a.currentTime + t; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + d); o.connect(g).connect(a.destination); o.start(n); o.stop(n + d + .03); } catch (e) {} };
+const sfx = { pop: () => { tone(880, 0, .07, 'square', .06); tone(330, .03, .12, 'sine', .1); }, ok: () => { tone(660, 0, .1); tone(990, .08, .16); }, win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .12, .3)),
+  boing: () => { const a = ac(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), n = a.currentTime; o.frequency.setValueAtTime(500, n); o.frequency.exponentialRampToValueAtTime(140, n + .3); g.gain.setValueAtTime(.15, n); g.gain.exponentialRampToValueAtTime(.001, n + .32); o.connect(g).connect(a.destination); o.start(n); o.stop(n + .34); },
+  thunder: () => { const a = ac(); if (!a) return; const b = a.createBuffer(1, a.sampleRate * 1.4, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2); const s = a.createBufferSource(), f = a.createBiquadFilter(); s.buffer = b; f.type = 'lowpass'; f.frequency.value = 400; s.connect(f).connect(a.destination); s.start(); } };
+const VOICE = { owl: [1, .88], dino: [1.35, .95], octo: [1.55, .9], shark: [.55, .82], kid: [1.4, .95] };
+let voice = null; const pickV = () => { try { const vs = speechSynthesis.getVoices(); voice = vs.find((v) => /en[-_]GB/i.test(v.lang)) || vs.find((v) => /^en/i.test(v.lang)) || null; } catch (e) {} };
+try { pickV(); speechSynthesis.onvoiceschanged = pickV; } catch (e) {}
+const actor = (k) => document.querySelector(`.scene.on [data-k="${k}"]`) || document.querySelector(`[data-k="${k}"]`);
+function say(k, text) {
+  const my = gen; text = text.replace(/\{name\}/g, NAME); const el = actor(k);
+  $('#face').innerHTML = `<svg viewBox="${FACEBOX[k]}">${C[k]()}</svg>`; $('#who').textContent = NAMES[k] || NAME; $('#line').textContent = text;
+  const box = $('#say'); box.classList.add('on', 'speaking'); if (el) el.classList.add('talking'); $('#face svg').classList.add('talking');
+  return new Promise((res) => {
+    let done = false; const fin = () => { if (done) return; done = true; box.classList.remove('speaking'); if (el) el.classList.remove('talking'); const f = $('#face svg'); if (f) f.classList.remove('talking'); setTimeout(res, 250); };
+    setTimeout(fin, 1800 + text.length * 95);
+    try { if (my !== gen) return fin(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; if (voice) { u.voice = voice; u.lang = voice.lang; } [u.pitch, u.rate] = VOICE[k]; u.onend = fin; u.onerror = fin; speechSynthesis.speak(u); } catch (e) {}
+  });
+}
+const quiet = () => { gen++; try { speechSynthesis.cancel(); } catch (e) {} document.querySelectorAll('.talking').forEach((e) => e.classList.remove('talking')); $('#say').classList.remove('on', 'speaking'); };
+const nextBtn = (label = 'Next ▶') => new Promise((res) => { const b = $('#next'); b.textContent = label; b.classList.add('on'); b.onclick = () => { b.classList.remove('on'); sfx.pop(); res(); }; });
+const hint = (t) => { const h = $('#hint'); h.textContent = t || ''; h.classList.toggle('on', !!t); };
+const once = (el, cls) => { el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls); return sleep(1000).then(() => el.classList.remove(cls)); };
+const toSvg = (root, e) => { const p = root.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(root.getScreenCTM().inverse()); };
+
+/* ============ scenes ============ */
+const SCENES = [
+  async function title(s) {
+    s.innerHTML = svg(`<rect width="400" height="760" fill="url(#day)"/><circle cx="330" cy="110" r="70" fill="url(#glow)"/><circle cx="330" cy="110" r="30" fill="#FFE066"/><g class="drift" fill="#fff" opacity=".9"><ellipse cx="80" cy="200" rx="40" ry="13"/><ellipse cx="104" cy="190" rx="26" ry="15"/></g>${hills('#8CE99A', '#51CF66', '#37B24D', 520)}${tree(150, 560, 1.1)}${put('owl', 95, 455, .7)}${put('kid', 300, 548, .78)}`)
+      + `<div class="titlebox"><span class="ep">Episode 1 · Vector draft</span><h1>Welcome to<br>Small World</h1><p>A story with Nenek</p></div><div class="start"><input id="nm" maxlength="16" placeholder="Child's name"><button class="play" id="go">▶ Play</button></div>`;
+    await new Promise((r) => { $('#go', s).onclick = () => { NAME = ($('#nm', s).value || '').trim() || 'friend'; ac(); r(); }; });
+  },
+  async function arrival(s) {
+    s.innerHTML = svg(`<rect width="400" height="760" fill="url(#dawn)"/><circle cx="110" cy="300" r="80" fill="url(#glow)"/><circle cx="110" cy="300" r="34" fill="#FFD43B"/><g class="drift" fill="#fff" opacity=".85"><ellipse cx="300" cy="160" rx="44" ry="13"/><ellipse cx="326" cy="150" rx="26" ry="14"/></g>
+      <path d="M210 470 Q300 400 440 430 V520 H210Z" fill="#69DB7C"/><path d="M200 500 Q300 470 440 490 V530 H200Z" fill="#FFE8A3"/>${tree(330, 480, 1)}${put('owl', 268, 384, .62)}
+      <rect y="500" width="400" height="260" fill="url(#sea)"/><g class="wavey" stroke="#fff" stroke-width="3" fill="none" opacity=".6"><path d="M-20 530 q20 -10 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0"/><path d="M-10 600 q20 -10 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" opacity=".6"/></g>
+      <g id="boatPos" class="move" style="transform:translate(-320px,0)"><g transform="translate(120 560)"><g class="rock">
+        <path d="M4 -24 V-150" stroke="#8D5B3A" stroke-width="5"/><path d="M8 -148 L76 -40 H8Z" fill="#fff"/><path d="M8 -100 L46 -100 L64 -64 H8Z" fill="#FF6B5B" opacity=".9"/><path d="M4 -150 l22 7 l-22 7z" fill="#FFD43B"/>
+        <g transform="translate(-26 -20) scale(.62)"><g data-k="kid" class="tap">${C.kid()}</g></g>
+        <path d="M-70 -24 H84 Q74 14 40 16 H-40 Q-66 14 -70 -24Z" fill="#E8590C"/><path d="M-70 -24 H84 l-3 9 H-67z" fill="#FFD8A8"/><circle cx="-36" cy="-4" r="5" fill="#FFD8A8"/><circle cx="-16" cy="-4" r="5" fill="#FFD8A8"/></g></g></g>`);
+    await sleep(100); $('#boatPos', s).style.transform = 'translate(0,0)'; await sleep(1900);
+    await say('owl', 'Welcome to Small World, {name}! I am Nenek. I tell the stories here.');
+    await say('owl', 'Tap yourself to wave hello!'); hint('Tap yourself 👋');
+    const kid = actor('kid');
+    await new Promise((r) => { kid.onclick = () => { kid.onclick = null; r(); }; }); hint(''); sfx.ok();
+    kid.classList.add('waving'); await say('kid', 'Hello, Nenek!'); kid.classList.remove('waving');
+    actor('owl').classList.add('waving'); await say('owl', 'Hello! Come, let us meet your new friends.'); actor('owl').classList.remove('waving');
+    await nextBtn();
+  },
+  async function valley(s) {
+    const toys = [['ball', 66, 584, 110], ['teddy', 336, 590, 200], ['book', 120, 610, 290]];
+    s.innerHTML = svg(`<rect width="400" height="760" fill="url(#day)"/><g class="drift" fill="#fff" opacity=".9"><ellipse cx="70" cy="90" rx="40" ry="12"/><ellipse cx="320" cy="300" rx="36" ry="11"/></g>${hills('#A9E34B', '#82C91E', '#5C940D', 470)}
+      <g transform="translate(200 220)"><rect x="-160" y="-60" width="320" height="104" rx="18" fill="#A86B32"/><rect x="-150" y="-50" width="300" height="80" rx="12" fill="#C98A4B"/><rect x="-170" y="28" width="340" height="20" rx="8" fill="#7A4A1E"/>
+      ${toys.map(([k, , , sx]) => `<g class="slot" data-slot="${k}" transform="translate(${sx - 200} -10)"><circle r="34" fill="#fff" opacity=".22"/><g class="ghost" opacity=".25" style="filter:grayscale(1) brightness(.3)">${P[k === 'ball' ? 'ball' : k]}</g><g class="real" opacity="0">${P[k]}</g></g>`).join('')}</g>
+      ${put('dino', 205, 600, 1.15)}<g id="toys"></g>`);
+    await say('dino', 'Hi {name}! I am Dino! Welcome to Dino Valley! Whoa!');
+    const dino = actor('dino'); dino.style.transformOrigin = '0 0'; once(dino, 'trip'); sfx.boing();
+    const tl = $('#toys', s); toys.forEach(([k, x, y], i) => setTimeout(() => { tl.insertAdjacentHTML('beforeend', `<g class="toy move" data-toy="${k}" style="transform:translate(200px,520px)">${P[k]}</g>`); const t = tl.lastElementChild; requestAnimationFrame(() => requestAnimationFrame(() => { t.style.transitionDuration = '.7s'; t.style.transform = `translate(${x}px,${y}px)`; t.dataset.x = x; t.dataset.y = y; })); sfx.pop(); }, 350 + i * 220));
+    await sleep(1600);
+    await say('dino', 'Oops! My toys! Can you put them back on the shelf?'); hint('Drag each toy to its shelf');
+    const root = $('svg', s);
+    await new Promise((done) => {
+      let left = toys.length;
+      tl.querySelectorAll('.toy').forEach((t) => {
+        t.onpointerdown = (e) => { e.preventDefault(); root.setPointerCapture(e.pointerId); t.style.transitionDuration = '0s'; const move = (ev) => { const p = toSvg(root, ev); t.style.transform = `translate(${p.x}px,${p.y}px) scale(1.15)`; }; move(e);
+          const up = (ev) => { root.removeEventListener('pointermove', move); root.removeEventListener('pointerup', up); const p = toSvg(root, ev), k = t.dataset.toy, sx = toys.find((z) => z[0] === k)[3]; t.style.transitionDuration = '.35s';
+            const hit = toys.find((z) => Math.hypot(p.x - z[3], p.y - 210) < 60);
+            if (hit && hit[0] === k) { t.remove(); const sl = s.querySelector(`[data-slot="${k}"]`); sl.querySelector('.real').setAttribute('opacity', 1); sl.classList.add('full'); sfx.ok(); if (--left === 0) done(); }
+            else { t.style.transform = `translate(${t.dataset.x}px,${t.dataset.y}px)`; if (hit) { sfx.boing(); once(dino, 'wig'); } } void sx; };
+          root.addEventListener('pointermove', move); root.addEventListener('pointerup', up); };
+      });
+    });
+    hint(''); sfx.win(); dino.classList.add('waving'); once(dino, 'hop');
+    await say('dino', 'Thank you, {name}! You are so tidy! Cookie break?'); dino.classList.remove('waving');
+    tl.insertAdjacentHTML('beforeend', `<g transform="translate(290 500)"><g class="hop">${P.cookie}</g></g>`); sfx.pop();
+    await nextBtn();
+  },
+  async function coral(s) {
+    const N = 8, spots = [[86, 530], [152, 514], [248, 514], [316, 530], [66, 596], [150, 606], [250, 606], [336, 596]];
+    s.innerHTML = svg(`<rect width="400" height="760" fill="url(#deep)"/><g fill="#fff" opacity=".12"><path d="M40 0 L80 0 L170 520 L130 520Z"/><path d="M250 0 L276 0 L330 520 L306 520Z"/></g>${[30, 110, 200, 290, 360].map((x, i) => `<circle class="bub" cx="${x}" cy="${780 + i * 40}" r="${5 + i % 3 * 3}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2" style="animation-delay:${-i * 1.3}s"/>`).join('')}
+      <path d="M-20 580 Q100 556 200 574 T420 566 V760 H-20Z" fill="#FFE8A3"/><path d="M-20 620 Q120 600 420 616 V760 H-20Z" fill="#FFD975"/>
+      <g fill="#FF8787"><path d="M24 584 q-6 -50 10 -76 q6 30 0 76z"/><path d="M40 584 q6 -60 26 -84 q-6 44 -14 84z"/></g><g fill="#B197FC"><path d="M352 580 q-8 -56 12 -90 q6 36 0 90z"/><path d="M372 580 q6 -40 20 -62 q-4 34 -10 62z"/></g>
+      ${put('octo', 200, 470, 1.1)}<g id="shells">${spots.map(([x, y], i) => `<g class="shell tap" data-i="${i}" transform="translate(${x} ${y})"><circle r="30" fill="transparent"/>${P.shell}<g class="num" opacity="0"><circle cx="16" cy="-20" r="13" fill="#FFD43B"/><text x="16" y="-14" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="16" fill="#1F2A44"></text></g></g>`).join('')}</g>
+      <g id="sharkPos" class="move" style="transform:translate(560px,0);transition-duration:5s;transition-timing-function:linear"><g transform="translate(0 170) scale(.9)"><g data-k="shark">${C.shark()}</g></g></g>`);
+    await say('octo', 'Hello {name}! I am Octa. I am counting my shells. One, two, three... oh no, I lost count again!');
+    await say('octo', 'Can you count them? Tap each shell.'); hint('Tap each shell to count');
+    let c = 0;
+    await new Promise((done) => { s.querySelectorAll('.shell').forEach((g) => g.onclick = async () => {
+      if (g.dataset.done) return; g.dataset.done = 1; c++; const n = g.querySelector('.num'); n.setAttribute('opacity', 1); n.querySelector('text').textContent = c; tone(440 + c * 50, 0, .12);
+      try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(c)); if (voice) u.voice = voice; u.pitch = 1.5; speechSynthesis.speak(u); } catch (e) {}
+      if (c === 4) { hint(''); $('#sharkPos', s).style.transform = 'translate(-300px,0)'; await sleep(1600); await say('shark', 'No swimming without a grown-up!'); if (c < N) hint('Keep counting!'); }
+      if (c === N) done(); }); });
+    hint(''); await sleep(600);
+    await say('octo', 'How many shells are there?');
+    s.insertAdjacentHTML('beforeend', `<div class="choices">${[7, 8, 9].map((n) => `<button data-n="${n}">${n}</button>`).join('')}</div>`);
+    await new Promise((done) => { $('.choices', s).onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; if (+b.dataset.n === N) { sfx.win(); done(); } else { sfx.boing(); say('octo', 'Hmm, let us look again!'); } }; });
+    $('.choices', s).remove(); const o = actor('octo'); o.style.transformOrigin = '0 -90px'; once(o, 'spin');
+    await say('octo', 'Eight shells! Just like my eight arms! Thank you, {name}!');
+    await nextBtn();
+  },
+  async function storm(s) {
+    const cols = ['#FF6B6B', '#FF922B', '#FFD43B', '#51CF66', '#339AF0', '#5C7CFA', '#CC5DE8'];
+    s.innerHTML = svg(`<rect width="400" height="760" fill="url(#night)"/><g fill="#fff">${[[40, 60], [120, 30], [350, 70], [260, 40], [190, 90]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6"/>`).join('')}</g>${hills('#2B8A3E', '#237032', '#1A5427', 520)}${tree(140, 600, 1.15)}${put('owl', 78, 490, .72)}
+      ${[[80, 150, 0], [210, 110, 1], [330, 160, 2]].map(([x, y, i]) => `<g transform="translate(${x} ${y})"><g class="drift tap" data-c="${i}" style="animation-delay:${-i * 2}s">${cloudG}</g></g>`).join('')}
+      <g id="stars">${cols.map((c, i) => `<g class="move" data-s="${i}" style="transform:translate(250px,360px) scale(.3);transition-duration:2.2s">${star(c)}</g>`).join('')}</g>`);
+    await say('owl', 'That night, a big storm came to Small World. Tap the clouds!'); hint('Tap the clouds ⚡');
+    await new Promise((done) => { let n = 0; s.querySelectorAll('[data-c]').forEach((cl) => cl.onclick = () => { if (cl.dataset.hit) return; cl.dataset.hit = 1; once($('#flash'), 'go'); sfx.thunder(); once(cl, 'wig'); if (++n === 3) done(); }); });
+    hint('');
+    s.querySelectorAll('[data-s]').forEach((st, i) => { st.style.transitionDuration = '.5s'; st.style.transform = `translate(${200 + Math.cos(i) * 40}px,${330 + Math.sin(i) * 30}px) scale(1.2)`; });
+    await sleep(700); sfx.thunder();
+    s.querySelectorAll('[data-s]').forEach((st, i) => { const a = (i / 7) * Math.PI * 2; st.style.transitionDuration = '2.4s'; st.style.transform = `translate(${200 + Math.cos(a) * 420}px,${330 + Math.sin(a) * 520}px) scale(.6) rotate(540deg)`; });
+    await sleep(900);
+    await say('owl', 'Oh my feathers! The storm blew away the seven Rainbow Stars!');
+    await say('owl', 'Will you help us find them, {name}?');
+    await nextBtn('Yes! ⭐');
+    quiet(); sfx.win(); $('#cardArt').innerHTML = C.owl(); $('#end').classList.add('on');
+  },
+];
+
+async function run() {
+  const host = $('#scenes'); host.innerHTML = ''; $('#end').classList.remove('on');
+  for (let i = 0; i < SCENES.length; i++) {
+    $('#dots').innerHTML = SCENES.slice(1).map((_, k) => `<i class="${k < i ? 'on' : ''}"></i>`).join('');
+    const s = document.createElement('div'); s.className = 'scene'; host.appendChild(s);
+    const p = SCENES[i](s); requestAnimationFrame(() => s.classList.add('on'));
+    await p; quiet(); hint('');
+    s.classList.remove('on'); setTimeout(() => s.remove(), 700);
+  }
+}
+$('#again').onclick = () => run();
+run();
+}
+</script>
