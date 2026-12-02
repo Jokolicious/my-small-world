@@ -4,7 +4,7 @@ import { S, save, recordAct, actPlays } from './store.js';
 import { LETTERS, NUMBERS, NUMWORDS, COUNTERS } from './content.js';
 import { topBar, starPill, stars, showReward, ICON, promptBubble } from './ui.js';
 import { buddySVG } from './buddies.js';
-import { say, sayPh, sfx, tone, stopVoice } from './sound.js';
+import { say, sayPh, sfx, tone, stopVoice, VO } from './sound.js';
 import { runQuiz, stopQuiz, ok, bad, tapPick, setMistakes, quizFrame } from './quiz.js';
 import { mountTracer } from './trace.js';
 import { finish } from './progress.js';
@@ -105,7 +105,23 @@ register('game', (root, { w, a }) => {
 
 /* ---------- activity makers ---------- */
 const bubbles = (opts, right, cls = 'bub') => `<div class="bubs">${opts.map((v, i) => `<button class="${cls} c${i % 4}" ${String(v) === String(right) ? 'data-ok' : ''}>${esc(v)}</button>`).join('')}</div>`;
-const nameOf = (it) => [[it.g, null]];
+const nameOf = (it) => [[it.g, VO[it.k] ? it.k : null]];
+// "Find it" alternates between two little scenes so it never feels the same twice.
+let sceneFlip = Math.random() < 0.5;
+function findScene(opts, right) {
+  sceneFlip = !sceneFlip;
+  if (sceneFlip) {
+    const fish = ['🐠', '🐟', '🐡', '🐠'];
+    return {
+      html: `<div class="sea" aria-label="Sea">${opts.map((v, i) => { const t = 9 + i * 1.6 + Math.random(); return `<div class="lane" style="top:${8 + i * (84 / opts.length)}%;height:${84 / opts.length}%"><button class="swimmer${i % 2 ? ' rev' : ''}" ${String(v) === String(right) ? 'data-ok' : ''} style="--t:${t.toFixed(1)}s;--d:-${(Math.random() * t).toFixed(1)}s" aria-label="${esc(v)}"><span class="sw-fish">${fish[i % 4]}</span><span class="sw-tag" data-fx>${esc(v)}</span></button></div>`; }).join('')}<span class="bubble-deco b1"></span><span class="bubble-deco b2"></span><span class="bubble-deco b3"></span></div>`,
+      tap: (e) => tapPick(e, '.swimmer', (b) => { b.classList.add('caught'); sfx.pop(); }),
+    };
+  }
+  return {
+    html: `<div class="nest">${opts.map((v) => `<button class="egg" ${String(v) === String(right) ? 'data-ok' : ''} aria-label="${esc(v)}"><span class="egg-shell" data-fx><span class="egg-txt">${esc(v)}</span></span><span class="egg-baby">🐣</span></button>`).join('')}</div>`,
+    tap: (e) => tapPick(e, '.egg', (b) => { b.classList.add('hatched'); sfx.pop(); }),
+  };
+}
 function memory(pairs, face) {
   const cards = shuf(pairs.flatMap((p, i) => [{ id: i, f: face(p, 0) }, { id: i, f: face(p, 1) }]));
   let open = [], got = 0, mism = 0, lock = false;
@@ -146,7 +162,7 @@ function dragFeed(area, want) {
 const ACTS = {
   abc: {
     trace: { n: 'Trace', ic: '✏️' },
-    find: { n: 'Find it', ic: '🔍', make(w, a) { const t = rnd(LETTERS), o = shuf([t, ...pickN(LETTERS, lvl(w, a) ? 3 : 2, [t])]); return { text: `Find ${chip(t.g)}`, say: () => say([[PH_FIND, 'find'], ...nameOf(t)]), html: bubbles(o.map((x) => x.g), t.g), tap: (e) => tapPick(e, '.bub') }; } },
+    find: { n: 'Find it', ic: '🔍', make(w, a) { const t = rnd(LETTERS), o = shuf([t, ...pickN(LETTERS, lvl(w, a) ? 3 : 2, [t])]); const sc = findScene(o.map((x) => x.g), t.g); return { text: `Find ${chip(t.g)}`, say: () => say([[PH_FIND, 'find'], ...nameOf(t)]), html: sc.html, tap: sc.tap }; } },
     sounds: { n: 'First sound', ic: '👂', make() { const pool = LETTERS.filter((x) => x.g !== 'X'), t = rnd(pool), o = shuf([t, ...pickN(pool, 2, [t])]); return { text: `What starts with ${chip(t.g)}?`, say: () => say(`What starts with ${t.g}?`), html: `<div class="pics">${o.map((x) => `<button class="picb" ${x === t ? 'data-ok' : ''} aria-label="${esc(x.w)}">${x.e}</button>`).join('')}</div>`, tap: (e) => tapPick(e, '.picb', () => say(t.w)) }; } },
     match: { n: 'Big & little', ic: '🔤', make() { const t = rnd(LETTERS), o = shuf([t, ...pickN(LETTERS, 2, [t])]); return { text: `Find little ${chip(t.g.toLowerCase())}`, say: () => say([['Find the little letter!', 'little'], [t.g, null]]), html: `<div class="pair"><span class="pair-card">${t.g}</span><span class="pair-arrow">${ICON.next}</span><span class="pair-slot">?</span></div>` + bubbles(o.map((x) => x.g.toLowerCase()), t.g.toLowerCase()), tap: (e) => tapPick(e, '.bub', () => { const s = $('.pair-slot'); s.textContent = t.g.toLowerCase(); s.classList.add('filled'); }) }; } },
     pop: { n: 'Balloon pop', ic: '🎈', rounds: 3, make() { const t = rnd(LETTERS), others = pickN(LETTERS, 3, [t]), arr = shuf([...Array(3).fill(t.g), ...range(1, 5).map(() => rnd(others).g)]); let left = 3; return { text: `Pop every ${chip(t.g)}`, say: () => say([['Pop the balloons!', 'pop'], [t.g, null]]), html: `<div class="balloons">${arr.map((v, i) => `<button class="bal c${i % 4}" ${v === t.g ? 'data-ok' : ''} style="--d:${(-i * 0.37).toFixed(2)}s">${v}</button>`).join('')}</div>`, tap(e) { const b = e.target.closest('.bal'); if (!b) return; if (b.hasAttribute('data-ok')) { b.classList.add('popped'); sfx.pop(); if (--left === 0) ok(); } else bad(b); } }; } },
@@ -170,7 +186,7 @@ const ACTS = {
           if (ev.target.closest('.choice')) tapPick(ev, '.choice');
         } };
     } },
-    find: { n: 'Find it', ic: '🔍', make(w, a) { const mx = maxN(w, a), t = ri(1, mx), o = shuf([t, ...pickN(range(1, mx), 2, [t])]); return { text: `Find ${chip(t)}`, say: () => say([[PH_FIND, 'find'], [String(t), null]]), html: bubbles(o, t), tap: (e) => tapPick(e, '.bub') }; } },
+    find: { n: 'Find it', ic: '🔍', make(w, a) { const mx = maxN(w, a), t = ri(1, mx), o = shuf([t, ...pickN(range(1, mx), 2, [t])]); const sc = findScene(o, t); return { text: `Find ${chip(t)}`, say: () => say([[PH_FIND, 'find'], [String(t), null]]), html: sc.html, tap: sc.tap }; } },
     bowl: { n: 'Fish bowl', ic: '🐠', rounds: 4, make(w, a) {
       const t = ri(1, Math.min(maxN(w, a), 7)), tot = t + 3;
       return { text: `Put ${chip(t)} fish in the bowl`, say: () => say(`Put ${NUMWORDS[t]} fish in the bowl!`),

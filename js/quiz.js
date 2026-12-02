@@ -43,14 +43,16 @@ export function ok(el) {
 export function bad(el) {
   if (!Q) return;
   Q.mist++; sfx.boop(); stopVoice();
-  if (el) { el.classList.remove('wig'); void el.offsetWidth; el.classList.add('wig'); }
+  const fx = el && (el.querySelector('[data-fx]') || el);
+  if (fx) { fx.classList.remove('wig'); void fx.offsetWidth; fx.classList.add('wig'); }
   sayPh('again');
 }
 export function setMistakes(n) { if (Q) Q.mist = n; }
 function hint() {
   if (!Q) return;
   const el = $('.q-area [data-ok]:not(.done):not(.popped)', Q.root);
-  if (el) { el.classList.remove('hinted'); void el.offsetWidth; el.classList.add('hinted'); }
+  const fx = el && (el.querySelector('[data-fx]') || el);
+  if (fx) { fx.classList.remove('hinted'); void fx.offsetWidth; fx.classList.add('hinted'); }
   Q.q && Q.q.say();
 }
 // Tap helper for "pick the right one" questions.

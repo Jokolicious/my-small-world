@@ -1,5 +1,5 @@
 // Offline support: keeps the app working without internet after the first visit.
-const VERSION = 'msw-v2';
+const VERSION = 'msw-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/nav.js', 'js/store.js', 'js/sound.js', 'js/util.js', 'js/ui.js', 'js/buddies.js', 'js/quiz.js',
   'js/trace.js', 'js/content.js', 'js/progress.js', 'js/play.js', 'js/classes.js', 'js/book.js', 'js/treasure.js',

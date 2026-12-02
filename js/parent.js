@@ -11,10 +11,11 @@ import { esc } from './util.js';
 let tab = 'progress', editing = null, rec = null, openGroup = 'phrases';
 const TABS = [['progress', 'Progress'], ['rewards', 'Rewards'], ['voice', 'Voice'], ['settings', 'Settings']];
 
+const SOUND_HINT = { s: 'sss, like a snake', a: 'short "a", as in apple', t: 'a quick "t" (no "uh")', p: 'a quick puff "p"', i: 'short "i", as in insect', n: 'nnn', m: 'mmm, like "yummy"', d: 'a quick "d"', g: 'a quick "g", as in goat', o: 'short "o", as in octopus', c: 'a quick "k" sound', k: 'a quick "k" sound', e: 'short "e", as in egg', u: 'short "u", as in up', r: 'rrr, like a little growl', h: 'a soft breath "h"', b: 'a quick "b"', f: 'fff, like a cat hissing', l: 'lll', j: 'a quick "j"', v: 'vvv, like a buzz', w: 'a quick "w"', x: '"ks", like the end of fox', y: 'a quick "y", as in yo-yo', z: 'zzz, like a bee', q: '"kw", as in queen' };
 const VOICE_GROUPS = [
   ['phrases', 'Cheers and prompts', PHRASES.map(([k, t]) => [k, t, t])],
   ['mengaji', 'Mengaji letter names', HIJAIYAH.map((h) => ['H:' + h.id, `${h.g}  ${h.name}`, h.name])],
-  ['reading', 'Reading letter sounds', READING.map((r) => ['R:' + r.id, r.g, `the sound of ${r.g} (as in ${r.words[0][0]}), e.g. “${r.snd}”`, `${r.g.toUpperCase()}, as in ${r.words[0][0]}.`])],
+  ['reading', 'Reading letter sounds', READING.map((r) => ['R:' + r.id, r.g, `${SOUND_HINT[r.id] || r.snd} (the sound, not the name)`, `${r.g.toUpperCase()}, as in ${r.words[0][0]}.`])],
   ['numbers', 'Numbers', NUMBERS.map((n) => [n.k, n.g, n.say])],
   ['letters', 'Play: letters', LETTERS.map((l) => [l.k, l.g, l.say])],
 ];
@@ -48,7 +49,7 @@ function voiceTab() {
     <p class="muted">Better voices: Android Settings › Accessibility › Text-to-speech › install Google English voice data.</p></div>
   <div class="pc"><h3>Your voice</h3><p class="muted">Record your own voice for any line; it replaces the built-in voice. Recordings stay on this phone. For Mengaji, a recording by you or a teacher is strongly recommended because built-in voices pronounce Arabic poorly.</p>
     ${storageOK() ? '' : '<p class="warn-txt">This browser blocked storage, so recordings cannot be saved.</p>'}
-    ${VOICE_GROUPS.map(([g, title, rows]) => { const n = rows.filter((r) => VO[r[0]]).length; return `<details ${openGroup === g ? 'open' : ''} data-group="${g}"><summary>${title} <small>${n}/${rows.length} recorded</small></summary>${rows.map(([k, label, text]) => `<div class="vrow"><div><b${/[؀-ۿ]/.test(label) ? ' class="ar-lbl"' : ''}>${esc(label)}</b><small class="${VO[k] ? 'mine' : ''}">${VO[k] ? 'Your voice' : 'Built-in'} · say “${esc(text)}”</small></div><div class="vbtns"><button class="ib" data-play="${k}" aria-label="Play">${ICON.play}</button>${canRecord() ? `<button class="ib rec${rec && rec.k === k ? ' on' : ''}" data-rec="${k}" aria-label="${rec && rec.k === k ? 'Stop recording' : 'Record'}">${rec && rec.k === k ? ICON.stop : ICON.mic}</button>` : ''}<button class="ib" data-up="${k}" aria-label="Upload a recording">${ICON.upload}</button>${VO[k] ? `<button class="ib warn" data-del="${k}" aria-label="Remove recording">${ICON.trash}</button>` : ''}</div></div>`).join('')}</details>`; }).join('')}
+    ${VOICE_GROUPS.map(([g, title, rows]) => { const n = rows.filter((r) => VO[r[0]]).length; return `<details ${openGroup === g ? 'open' : ''} data-group="${g}"><summary>${title} <small>${n}/${rows.length} recorded</small></summary>${canRecord() ? `<button class="sb pri guided-btn" data-guided="${g}">${ICON.mic} Record them one by one</button>` : ''}${rows.map(([k, label, text]) => `<div class="vrow"><div><b${/[؀-ۿ]/.test(label) ? ' class="ar-lbl"' : ''}>${esc(label)}</b><small class="${VO[k] ? 'mine' : ''}">${VO[k] ? 'Your voice' : 'Built-in'} · say “${esc(text)}”</small></div><div class="vbtns"><button class="ib" data-play="${k}" aria-label="Play">${ICON.play}</button>${canRecord() ? `<button class="ib rec${rec && rec.k === k ? ' on' : ''}" data-rec="${k}" aria-label="${rec && rec.k === k ? 'Stop recording' : 'Record'}">${rec && rec.k === k ? ICON.stop : ICON.mic}</button>` : ''}<button class="ib" data-up="${k}" aria-label="Upload a recording">${ICON.upload}</button>${VO[k] ? `<button class="ib warn" data-del="${k}" aria-label="Remove recording">${ICON.trash}</button>` : ''}</div></div>`).join('')}</details>`; }).join('')}
   </div>`;
 }
 
@@ -76,6 +77,7 @@ register('parent', (root) => {
     if (q('[data-del]') && tab === 'rewards') { S.rewards = S.rewards.filter((r) => r.id !== q('[data-del]').dataset.del); editing = null; save(); refresh(); return; }
     if (q('[data-egg]')) { S.set.egg = +q('[data-egg]').dataset.egg; save(); refresh(); return; }
     if (q('[data-test]')) { say(S.prof.name ? `Hi ${S.prof.name}! A is for apple. Let's count: one, two, three!` : "Hi! A is for apple. Let's count: one, two, three!"); return; }
+    if (q('[data-guided]')) { openGuided(q('[data-guided]').dataset.guided); return; }
     if (q('[data-play]')) { const k = q('[data-play]').dataset.play; say(textFor(k), k); return; }
     if (q('[data-rec]')) {
       const k = q('[data-rec]').dataset.rec;
@@ -107,6 +109,37 @@ register('parent', (root) => {
   el.addEventListener('input', (e) => { if (e.target.id === 'rate') { S.set.rate = +e.target.value; root.querySelector('#rateV').textContent = S.set.rate + '×'; save(); } });
 });
 onVoices(() => { if (tab === 'voice' && document.querySelector('.screen.parent')) { const s = document.getElementById('voiceSel'); if (s && s.options.length <= 1) refresh(); } });
+
+// Walk through a whole group: show what to say, tap to record, tap to stop, it plays back, then Next.
+function openGuided(g) {
+  const [, title, rows] = VOICE_GROUPS.find((x) => x[0] === g);
+  let i = Math.max(0, rows.findIndex((r) => !VO[r[0]])), live = null;
+  const ov = document.getElementById('overlay');
+  const close = () => { if (live) live.cancel(); live = null; ov.hidden = true; ov.innerHTML = ''; ov.onclick = null; openGroup = g; refresh(); };
+  function draw(state = '') {
+    const [k, label, text] = rows[i];
+    ov.innerHTML = `<div class="sheet guided" role="dialog" aria-label="${esc(title)}"><small class="muted">${esc(title)} · ${i + 1} of ${rows.length}</small>
+      <div class="g-label${/[\u0600-\u06FF]/.test(label) ? ' ar-lbl' : ''}">${esc(label)}</div><p class="g-say">Say: <b>${esc(text)}</b></p>
+      <button class="g-mic${live ? ' on' : ''}" data-g="mic" aria-label="${live ? 'Stop' : 'Record'}">${live ? ICON.stop : ICON.mic}</button>
+      <p class="g-state">${live ? 'Recording… tap to stop' : state || (VO[k] ? 'Recorded. Tap the mic to redo it.' : 'Tap the mic and speak')}</p>
+      <div class="rbtns"><button class="btn-ghost sm" data-g="prev" ${i === 0 ? 'disabled' : ''}>Back</button>${VO[k] ? `<button class="btn-ghost sm" data-g="play">${ICON.play}Play</button>` : ''}<button class="btn-primary sm" data-g="next">${i === rows.length - 1 ? 'Finish' : 'Next'}</button></div>
+      <button class="g-close" data-g="close">Close</button></div>`;
+  }
+  ov.onclick = async (e) => {
+    const b = e.target.closest('[data-g]'); if (!b) return; const act = b.dataset.g, k = rows[i][0];
+    if (act === 'close') return close();
+    if (act === 'mic') {
+      if (live) { const r = live; live = null; draw('Saving…'); const blob = await r.stop(); await putClip(k, blob); draw('Saved! Listen:'); say(rows[i][3] || rows[i][2], k); return; }
+      try { stopVoice(); live = await startRecording(); draw(); } catch (err) { draw('The microphone is blocked. Allow it in the browser settings.'); }
+      return;
+    }
+    if (live) { live.cancel(); live = null; }
+    if (act === 'play') { say(rows[i][3] || rows[i][2], k); return; }
+    if (act === 'prev' && i > 0) { i--; draw(); }
+    if (act === 'next') { if (i === rows.length - 1) return close(); i++; draw(); }
+  };
+  ov.hidden = false; draw();
+}
 
 function pickFile(accept, fn) {
   const inp = document.getElementById('fileIn'); inp.accept = accept; inp.value = '';
